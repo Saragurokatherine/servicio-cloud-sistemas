@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Pedidos Cloud - Sistemas Distribuidos</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; padding: 40px 20px; }
+        .container { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+        h1 { text-align: center; color: #2c3e50; font-size: 22px; }
+        .subtitle { text-align: center; color: #7f8c8d; font-size: 13px; margin-bottom: 20px; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 10px 15px; background-color: #0070f3; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #0051b3; }
+        ul { list-style: none; padding: 0; }
+        li { background: #f9f9f9; padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .completed { text-decoration: line-through; color: #888; }
+        .delete-btn { background-color: #e74c3c; padding: 5px 10px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gestor de Pedidos Cloud</h1>
+        <p class="subtitle">Actividad #9 - Sistemas Distribuidos (SaaS/PaaS)</p>
+        <div class="input-group">
+            <input type="text" id="orderInput" placeholder="Ej: Combo Burger #1 - Mesa 4">
+            <button onclick="addOrder()">Agregar</button>
+        </div>
+        <ul id="orderList"></ul>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", loadOrders);
+
+        function addOrder() {
+            const input = document.getElementById("orderInput");
+            const text = input.value.trim();
+            if (text === "") return alert("Escribe un pedido o tarea.");
+            createOrderElement(text, false);
+            saveOrders();
+            input.value = "";
+        }
+
+        function createOrderElement(text, isCompleted) {
+            const ul = document.getElementById("orderList");
+            const li = document.createElement("li");
+            const span = document.createElement("span");
+            span.textContent = text;
+            if (isCompleted) span.classList.add("completed");
+            span.style.cursor = "pointer";
+            span.onclick = () => { span.classList.toggle("completed"); saveOrders(); };
+
+            const btn = document.createElement("button");
+            btn.textContent = "Eliminar";
+            btn.className = "delete-btn";
+            btn.onclick = () => { li.remove(); saveOrders(); };
+
+            li.appendChild(span);
+            li.appendChild(btn);
+            ul.appendChild(li);
+        }
+
+        function saveOrders() {
+            const items = [];
+            document.querySelectorAll("#orderList li span").forEach(span => {
+                items.push({ text: span.textContent, completed: span.classList.contains("completed") });
+            });
+            localStorage.setItem("cloudOrders", JSON.stringify(items));
+        }
+
+        function loadOrders() {
+            const saved = JSON.parse(localStorage.getItem("cloudOrders") || "[]");
+            saved.forEach(item => createOrderElement(item.text, item.completed));
+        }
+    </script>
+</body>
+</html>
+
+
